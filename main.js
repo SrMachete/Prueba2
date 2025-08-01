@@ -1,63 +1,33 @@
 
-const calendar = document.getElementById("calendar");
-const monthYear = document.getElementById("monthYear");
-const popup = document.getElementById("popup");
-const popupContent = document.getElementById("popupContent");
+document.addEventListener("DOMContentLoaded", () => {
+    const calendarEl = document.getElementById("calendar");
+    const popup = document.getElementById("popup");
+    const popupContent = document.getElementById("popupContent");
 
-let currentDate = new Date();
+    const daysInMonth = 31;
+    for (let i = 1; i <= daysInMonth; i++) {
+        const dayEl = document.createElement("div");
+        dayEl.textContent = i;
+        dayEl.onclick = () => showPopup(i);
+        calendarEl.appendChild(dayEl);
+    }
 
-const asociados = [
-  { login: "bricafon", turno: "DB", procesos: ["Pick", "Pit", "Pack", "Rebin", "Dock"], color: "#FFADAD" },
-  { login: "islrica", turno: "D5", procesos: ["Pick", "Dock"], color: "#FFD6A5" },
-  { login: "anorvpma", turno: "DX", procesos: ["Pick", "Dock"], color: "#FDFFB6" },
-];
+    window.closePopup = () => {
+        popup.classList.add("hidden");
+    };
 
-function renderCalendar(date) {
-  calendar.innerHTML = "";
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  monthYear.textContent = date.toLocaleString("es-MX", { month: "long", year: "numeric" });
-
-  for (let i = 0; i < firstDay; i++) {
-    calendar.appendChild(document.createElement("div"));
-  }
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dayDiv = document.createElement("div");
-    dayDiv.className = "day";
-    dayDiv.textContent = d;
-    dayDiv.onclick = () => showAssignPopup(d, month, year);
-    calendar.appendChild(dayDiv);
-  }
-}
-
-function showAssignPopup(day, month, year) {
-  const selectedDate = `${year}-${month + 1}-${day}`;
-  let html = `<h3>Asignaciones para ${selectedDate}</h3>`;
-  html += "<p><strong>Lista de asociados:</strong></p><ul>";
-  for (const a of asociados) {
-    html += `<li style="color:${a.color}; margin-bottom: 6px;"><strong>${a.login}</strong> (${a.turno})<br/><small>${a.procesos.join(", ")}</small></li>`;
-  }
-  html += "</ul>";
-  popupContent.innerHTML = html;
-  popup.classList.remove("hidden");
-}
-
-function closePopup() {
-  popup.classList.add("hidden");
-}
-
-document.getElementById("prevMonth").onclick = () => {
-  currentDate.setMonth(currentDate.getMonth() - 1);
-  renderCalendar(currentDate);
-};
-
-document.getElementById("nextMonth").onclick = () => {
-  currentDate.setMonth(currentDate.getMonth() + 1);
-  renderCalendar(currentDate);
-};
-
-renderCalendar(currentDate);
+    function showPopup(day) {
+        const asociados = [
+            { login: "bricafon", turno: "DB", procesos: ["Pick", "Dock"], color: "Azul" },
+            { login: "islrica", turno: "D5", procesos: ["Pick", "Dock"], color: "Verde" },
+            { login: "anorvpma", turno: "DX", procesos: ["Pick", "Dock"], color: "Rojo" }
+        ];
+        let html = `<h3>Día ${day}</h3><ul>`;
+        asociados.forEach(a => {
+            html += `<li style="color:${a.color.toLowerCase()}">🔹 <strong>${a.login}</strong> — Turno: ${a.turno}<br>Procesos: ${a.procesos.join(", ")}</li>`;
+        });
+        html += "</ul>";
+        popupContent.innerHTML = html;
+        popup.classList.remove("hidden");
+    }
+});
